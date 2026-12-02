@@ -382,6 +382,17 @@ describe('Websock', function () {
                 sock.attach(ws);
                 expect(WebSocket).to.not.have.been.called;
             });
+
+            it('should attach to a subclassed websocket', function () {
+                class SubWebSocket extends FakeWebSocket {}
+                let ws = new SubWebSocket('ws://localhost:8675');
+                sock.attach(ws);
+                expect(sock._websocket).to.equal(ws);
+            });
+
+            it('should refuse a channel with missing properties', function () {
+                expect(() => sock.attach({})).to.throw('Raw channel missing property: send');
+            });
         });
 
         describe('closing', function () {
