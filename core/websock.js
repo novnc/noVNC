@@ -258,11 +258,11 @@ export default class Websock {
     attach(rawChannel) {
         this.init();
 
-        // Must get object and class methods to be compatible with the tests.
-        const channelProps = [...Object.keys(rawChannel), ...Object.getOwnPropertyNames(Object.getPrototypeOf(rawChannel))];
+        // Look through the whole prototype chain, as the channel
+        // might be a subclass of WebSocket or RTCDataChannel.
         for (let i = 0; i < rawChannelProps.length; i++) {
             const prop = rawChannelProps[i];
-            if (channelProps.indexOf(prop) < 0) {
+            if (!(prop in rawChannel)) {
                 throw new Error('Raw channel missing property: ' + prop);
             }
         }
