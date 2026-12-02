@@ -207,6 +207,7 @@ that list and you think you should be, feel free to send a PR to fix that.
 * Core team:
     * [Samuel Mannehed](https://github.com/samhed) (Cendio)
     * [Pierre Ossman](https://github.com/CendioOssman) (Cendio)
+    * [Tobias Fahleson](https://github.com/tobfah) (Cendio)
 
 * Previous core contributors:
     * [Joel Martin](https://github.com/kanaka) (Project founder)
