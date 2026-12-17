@@ -45,7 +45,10 @@ export class H264Parser {
         this.levelIdc = this._data[index + 2];
     }
 
-    _parseNalUnit(index) {
+    _parseNalUnit(index, end) {
+        if (index >= end) {
+            return {};
+        }
         const firstByte = this._data[index];
         if (firstByte & 0x80) {
             throw new Error('H264 parsing sanity check failed, forbidden zero bit is set');
@@ -54,16 +57,23 @@ export class H264Parser {
 
         switch (unitType) {
             case 1: // coded slice, non-idr
-                return { slice: true };
-            case 5: // coded slice, idr
-                return { slice: true, key: true };
+            case 5: { // coded slice, idr
+                // first_mb_in_slice is the first ue(v) field in the slice header;
+                // value 0 is encoded as a leading '1' bit.
+                const firstSlice = (index + 1 < end) &&
+                                   ((this._data[index + 1] & 0x80) !== 0);
+                return {
+                    slice: true,
+                    key: unitType === 5,
+                    newFrame: firstSlice,
+                };
+            }
             case 6: // sei
-                return {};
-            case 7: // sps
-                this._parseSps(index + 1);
-                return {};
             case 8: // pps
-                return {};
+            case 9: // access unit delimiter
+                return { newFrame: true };
+            case 7: // sps
+                return { newFrame: true, sps: true };
             default:
                 Log.Warn("Unhandled unit type: ", unitType);
                 break;
@@ -74,6 +84,7 @@ export class H264Parser {
     parse() {
         const startIndex = this._index;
         let isKey = false;
+        let hasSlice = false;
 
         while (this._index < this._data.length) {
             const startSequenceLen = this._getStartSequenceLen(this._index);
@@ -81,24 +92,31 @@ export class H264Parser {
                 throw new Error('Invalid start sequence in bit stream');
             }
 
-            const { slice, key } = this._parseNalUnit(this._index + startSequenceLen);
+            const nalStart = this._index + startSequenceLen;
+            const nextIndex = this._indexOfNextNalUnit(nalStart);
+            const nalEnd = (nextIndex == -1) ? this._data.length : nextIndex;
 
-            let nextIndex = this._indexOfNextNalUnit(this._index + startSequenceLen);
-            if (nextIndex == -1) {
-                this._index = this._data.length;
-            } else {
-                this._index = nextIndex;
+            const { slice, key, newFrame, sps } = this._parseNalUnit(nalStart, nalEnd);
+
+            if (hasSlice && newFrame) {
+                break;
             }
+
+            if (sps && nalStart + 3 < nalEnd) {
+                this._parseSps(nalStart + 1);
+            }
+
+            this._index = nalEnd;
 
             if (key) {
                 isKey = true;
             }
             if (slice) {
-                break;
+                hasSlice = true;
             }
         }
 
-        if (startIndex === this._index) {
+        if (!hasSlice) {
             return null;
         }
 
