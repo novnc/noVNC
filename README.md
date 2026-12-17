@@ -37,8 +37,10 @@ If you are a noVNC developer/integrator/user (or want to be) please join the
 [noVNC discussion group](https://groups.google.com/forum/?fromgroups#!forum/novnc).
 
 Bugs and feature requests can be submitted via
-[github issues](https://github.com/novnc/noVNC/issues). If you have questions
-about using noVNC then please first use the
+[github issues](https://github.com/novnc/noVNC/issues). Please report
+security issues privately instead, as described in our
+[security policy](SECURITY.md). If you have questions about using noVNC
+then please first use the
 [discussion group](https://groups.google.com/forum/?fromgroups#!forum/novnc).
 We also have a [wiki](https://github.com/novnc/noVNC/wiki/) with lots of
 helpful information.
