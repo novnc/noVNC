@@ -64,32 +64,28 @@ html {
 
 .noVNC_spinner {
     position: relative;
-}
-.noVNC_spinner, .noVNC_spinner::before, .noVNC_spinner::after {
     width: 10px;
     height: 10px;
-    border-radius: 2px;
-    box-shadow: -60px 10px 0 rgba(255, 255, 255, 0);
-    animation: noVNC_spinner 1.0s linear infinite;
+    margin: 12px 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.95);
+    animation: noVNC_spinner_pulse 1.2s ease-in-out infinite;
 }
-.noVNC_spinner::before {
+.noVNC_spinner::before, .noVNC_spinner::after {
     content: "";
     position: absolute;
-    left: 0px;
-    top: 0px;
-    animation-delay: -0.1s;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: inherit;
+    animation: noVNC_spinner_pulse 1.2s ease-in-out infinite;
 }
-.noVNC_spinner::after {
-    content: "";
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    animation-delay: 0.1s;
-}
-@keyframes noVNC_spinner {
-    0% { box-shadow: -60px 10px 0 rgba(255, 255, 255, 0); width: 20px; }
-    25% { box-shadow: 20px 10px 0 rgba(255, 255, 255, 1); width: 10px; }
-    50% { box-shadow: 60px 10px 0 rgba(255, 255, 255, 0); width: 10px; }
+.noVNC_spinner::before { left: -18px; animation-delay: -0.2s; }
+.noVNC_spinner::after { left: 18px; animation-delay: 0.2s; }
+@keyframes noVNC_spinner_pulse {
+    0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
 }
 
 /* ----------------------------------------
@@ -1017,6 +1013,8 @@ html {
     justify-content: center;
     flex-direction: column;
 }
+:root.noVNC_credentials_required #noVNC_transition { display: none; }
+
 :root.noVNC_loading #noVNC_transition,
 :root.noVNC_connecting #noVNC_transition,
 :root.noVNC_disconnecting #noVNC_transition,
