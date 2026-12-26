@@ -413,6 +413,7 @@ const UI = {
         document.documentElement.classList.remove("noVNC_connected");
         document.documentElement.classList.remove("noVNC_disconnecting");
         document.documentElement.classList.remove("noVNC_reconnecting");
+        document.documentElement.classList.remove("noVNC_credentials_required");
 
         const transitionElem = document.getElementById("noVNC_transition_text");
         switch (state) {
@@ -1355,6 +1356,8 @@ const UI = {
     credentials(e) {
         // FIXME: handle more types
 
+        document.documentElement.classList.add("noVNC_credentials_required");
+
         document.getElementById("noVNC_username_block").classList.remove("noVNC_hidden");
         document.getElementById("noVNC_password_block").classList.remove("noVNC_hidden");
 
@@ -1392,6 +1395,7 @@ const UI = {
         inputElemPassword.value = "";
 
         UI.rfb.sendCredentials({ username: username, password: password });
+        document.documentElement.classList.remove("noVNC_credentials_required");
         UI.reconnectPassword = password;
         document.getElementById('noVNC_credentials_dlg')
             .classList.remove('noVNC_open');
